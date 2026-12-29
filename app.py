@@ -329,15 +329,33 @@ def load_model_bundle() -> dict[str, Any]:
         raise FileNotFoundError(
             f"Missing trained model artifacts: {', '.join(missing)}. Run `python3 src/train_model.py` first."
         )
-    with open(MODELS_DIR / "metrics.json", "r", encoding="utf-8") as f:
-        metrics = json.load(f)
-    return {
-        "clf_model": joblib.load(MODELS_DIR / "best_model.pkl"),
-        "reg_model": joblib.load(MODELS_DIR / "best_cost_model.pkl"),
-        "preprocessor": joblib.load(MODELS_DIR / "preprocessor.pkl"),
-        "label_encoder": joblib.load(MODELS_DIR / "label_encoder.pkl"),
-        "metrics": metrics,
-    }
+
+    def _read_artifacts() -> dict[str, Any]:
+        clf_model = joblib.load(MODELS_DIR / "best_model.pkl")
+        reg_model = joblib.load(MODELS_DIR / "best_cost_model.pkl")
+        preprocessor = joblib.load(MODELS_DIR / "preprocessor.pkl")
+        label_encoder = joblib.load(MODELS_DIR / "label_encoder.pkl")
+        with open(MODELS_DIR / "metrics.json", "r", encoding="utf-8") as f:
+            metrics = json.load(f)
+        return {
+            "clf_model": clf_model,
+            "reg_model": reg_model,
+            "preprocessor": preprocessor,
+            "label_encoder": label_encoder,
+            "metrics": metrics,
+        }
+
+    try:
+        return _read_artifacts()
+    except (TypeError, ValueError, AttributeError) as err:
+        print(
+            f"Model artifact compatibility error ({type(err).__name__}: {err}). "
+            "Regenerating model files for the current environment..."
+        )
+        from src.train_model import train_and_evaluate
+
+        train_and_evaluate(regenerate_data=False)
+        return _read_artifacts()
 
 
 def render_page_header(title: str, subtitle: str) -> None:
