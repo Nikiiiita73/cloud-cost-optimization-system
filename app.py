@@ -92,10 +92,7 @@ st.set_page_config(
 st.markdown(
     """
     <style>
-    /* Global canvas */
-    .stApp {
-        background-color: #f4f6fb;
-    }
+    /* Global canvas adapts to Streamlit Light/Dark theme */
     .block-container {
         padding-top: 1.35rem;
         padding-bottom: 2.8rem;
@@ -197,36 +194,37 @@ st.markdown(
         border-radius: 999px;
     }
 
-    /* Section Header Bar */
+    /* Section Header Bar (theme-aware) */
     .page-header {
-        background: #ffffff;
-        border: 1px solid #e2e8f0;
-        border-left: 5px solid #1e3a8a;
+        background: var(--secondary-background-color);
+        border: 1px solid rgba(148, 163, 184, 0.28);
+        border-left: 5px solid #2563eb;
         border-radius: 12px;
         padding: 1rem 1.3rem;
         margin-bottom: 1.15rem;
-        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
     }
     .page-header h2 {
         margin: 0;
         font-size: 1.4rem;
         font-weight: 700;
-        color: #0f172a;
+        color: var(--text-color);
     }
     .page-header p {
         margin: 0.2rem 0 0 0;
         font-size: 0.89rem;
-        color: #475569;
+        color: var(--text-color);
+        opacity: 0.78;
     }
 
-    /* KPI Cards */
+    /* KPI Cards (theme-aware) */
     .kpi-card {
-        background: #ffffff;
-        border: 1px solid #e2e8f0;
+        background: var(--secondary-background-color);
+        border: 1px solid rgba(148, 163, 184, 0.28);
         border-top: 4px solid #2563eb;
         border-radius: 13px;
         padding: 1rem 1.12rem;
-        box-shadow: 0 3px 12px rgba(15, 23, 42, 0.05);
+        box-shadow: 0 3px 12px rgba(15, 23, 42, 0.08);
         height: 100%;
     }
     .kpi-card.amber { border-top-color: #f59e0b; }
@@ -237,7 +235,8 @@ st.markdown(
     .kpi-label {
         font-size: 0.74rem;
         font-weight: 700;
-        color: #64748b;
+        color: var(--text-color);
+        opacity: 0.72;
         text-transform: uppercase;
         letter-spacing: 0.05em;
         margin-bottom: 0.28rem;
@@ -245,17 +244,18 @@ st.markdown(
     .kpi-value {
         font-size: 1.55rem;
         font-weight: 800;
-        color: #0f172a;
+        color: var(--text-color);
         line-height: 1.2;
         letter-spacing: -0.02em;
     }
     .kpi-sub {
         font-size: 0.78rem;
-        color: #475569;
+        color: var(--text-color);
+        opacity: 0.72;
         margin-top: 0.28rem;
     }
 
-    /* Status Pills & Recommendation Boxes */
+    /* Status Pills & Recommendation Boxes (theme-aware) */
     .status-pill {
         display: inline-block;
         padding: 0.34rem 0.95rem;
@@ -268,48 +268,34 @@ st.markdown(
     .pill-opt   { background: #d1fae5; color: #065f46; border: 1px solid #10b981; }
     .pill-over  { background: #fee2e2; color: #991b1b; border: 1px solid #ef4444; }
     .rec-box {
-        background: #ffffff;
-        border: 1px solid #cbd5e1;
+        background: var(--secondary-background-color);
+        border: 1px solid rgba(148, 163, 184, 0.32);
         border-left: 5px solid #2563eb;
         border-radius: 11px;
         padding: 1rem 1.2rem;
         margin-top: 0.75rem;
-        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+        color: var(--text-color);
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
     }
     .stat-card {
-        background: #ffffff;
-        border: 1px solid #e2e8f0;
+        background: var(--secondary-background-color);
+        border: 1px solid rgba(148, 163, 184, 0.28);
         border-left: 4px solid #0284c7;
         border-radius: 10px;
         padding: 0.9rem 1.1rem;
         margin-bottom: 0.65rem;
-        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+        color: var(--text-color);
+        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
     }
     .stat-card.sig { border-left-color: #10b981; }
     .stage-card {
-        background: #ffffff;
-        border: 1px solid #e2e8f0;
+        background: var(--secondary-background-color);
+        border: 1px solid rgba(148, 163, 184, 0.28);
         border-radius: 10px;
         padding: 0.75rem 0.95rem;
         margin-bottom: 0.55rem;
         font-size: 0.87rem;
-    }
-
-    /* Defensive Light-Mode contrast lock for Plotly SVG chrome (axes, ticks, titles, legends) */
-    .stPlotlyChart .xtick text,
-    .stPlotlyChart .ytick text,
-    .stPlotlyChart .cbtick text,
-    .stPlotlyChart .angularaxistick text,
-    .stPlotlyChart .radialaxistick text {
-        fill: #1e293b !important;
-    }
-    .stPlotlyChart .xtitle,
-    .stPlotlyChart .ytitle,
-    .stPlotlyChart .gtitle,
-    .stPlotlyChart .legendtext,
-    .stPlotlyChart .legendtitletext,
-    .stPlotlyChart .cbtitle {
-        fill: #0f172a !important;
+        color: var(--text-color);
     }
     </style>
     """,
@@ -401,57 +387,28 @@ def style_fig(
     height: int = 360,
     margin: dict[str, int] | None = None,
 ) -> go.Figure:
-    """Apply consistent high-contrast Light Mode styling across all Plotly figures."""
+    """Apply transparent, theme-aware Plotly styling so Streamlit handles Light/Dark text."""
     chart_margin = margin if margin is not None else dict(l=32, r=32, t=76, b=40)
     fig.update_layout(
-        template="plotly_white",
         height=height,
         margin=chart_margin,
-        paper_bgcolor="#ffffff",
-        plot_bgcolor="#ffffff",
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
+        title_pad=dict(b=10),
         font=dict(
             family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif",
-            color="#0f172a",
             size=12,
         ),
-        title_font=dict(size=14, color="#0f172a"),
-        title_pad=dict(b=10),
-        legend=dict(
-            font=dict(color="#0f172a"),
-            title_font=dict(color="#0f172a"),
-            bgcolor="rgba(255, 255, 255, 0.92)",
-        ),
-        coloraxis_colorbar=dict(
-            title_font=dict(color="#0f172a", size=12),
-            tickfont=dict(color="#1e293b", size=11),
-        ),
-        modebar=dict(
-            bgcolor="rgba(255, 255, 255, 0.9)",
-            color="#475569",
-            activecolor="#0f172a",
-        ),
-        hoverlabel=dict(
-            bgcolor="#ffffff",
-            bordercolor="#cbd5e1",
-            font=dict(color="#0f172a", size=12),
-        ),
+        legend=dict(bgcolor="rgba(0,0,0,0)"),
     )
     fig.update_xaxes(
-        title_font=dict(color="#0f172a"),
-        tickfont=dict(color="#1e293b"),
-        linecolor="#94a3b8",
-        gridcolor="rgba(148,163,184,0.25)",
-        zerolinecolor="rgba(148,163,184,0.35)",
+        gridcolor="rgba(148,163,184,0.22)",
+        zerolinecolor="rgba(148,163,184,0.32)",
     )
     fig.update_yaxes(
-        title_font=dict(color="#0f172a"),
-        tickfont=dict(color="#1e293b"),
-        linecolor="#94a3b8",
-        gridcolor="rgba(148,163,184,0.25)",
-        zerolinecolor="rgba(148,163,184,0.35)",
+        gridcolor="rgba(148,163,184,0.22)",
+        zerolinecolor="rgba(148,163,184,0.32)",
     )
-    if fig.layout.annotations:
-        fig.update_annotations(font=dict(color="#0f172a"))
     return fig
 
 
@@ -736,7 +693,7 @@ if page == "🏠 Executive Dashboard":
             title="Monthly Spend vs. Savings by Provider",
             text_auto=".2s",
         )
-        st.plotly_chart(style_fig(fig_prov, 340), use_container_width=True, theme=None)
+        st.plotly_chart(style_fig(fig_prov, 340), use_container_width=True, theme="streamlit")
 
     with c2:
         status_dist = (
@@ -755,35 +712,31 @@ if page == "🏠 Executive Dashboard":
             color_discrete_map=STATUS_COLORS,
             title="Fleet Status Distribution",
         )
-        st.plotly_chart(style_fig(fig_pie, 340), use_container_width=True, theme=None)
+        st.plotly_chart(style_fig(fig_pie, 340), use_container_width=True, theme="streamlit")
 
     with c3:
         fig_gauge = go.Figure(
             go.Indicator(
                 mode="gauge+number",
                 value=efficiency["score"],
-                title={"text": "FinOps Efficiency Score", "font": {"size": 14, "color": "#0f172a"}},
-                number={"font": {"size": 34, "color": "#0f172a"}},
+                title={"text": "FinOps Efficiency Score", "font": {"size": 14}},
+                number={"font": {"size": 34}},
                 gauge={
-                    "axis": {
-                        "range": [0, 100],
-                        "tickcolor": "#1e293b",
-                        "tickfont": {"color": "#1e293b", "size": 11},
-                    },
-                    "bar": {"color": "#1e3a8a"},
+                    "axis": {"range": [0, 100]},
+                    "bar": {"color": "#2563eb"},
                     "steps": [
-                        {"range": [0, 45], "color": "#fee2e2"},
-                        {"range": [45, 72], "color": "#fef3c7"},
-                        {"range": [72, 100], "color": "#d1fae5"},
+                        {"range": [0, 45], "color": "rgba(239, 68, 68, 0.25)"},
+                        {"range": [45, 72], "color": "rgba(245, 158, 11, 0.25)"},
+                        {"range": [72, 100], "color": "rgba(16, 185, 129, 0.25)"},
                     ],
-                    "threshold": {"line": {"color": "#059669", "width": 3}, "thickness": 0.75, "value": 85},
+                    "threshold": {"line": {"color": "#10b981", "width": 3}, "thickness": 0.75, "value": 85},
                 },
             )
         )
         st.plotly_chart(
             style_fig(fig_gauge, 340, margin=dict(l=48, r=68, t=76, b=28)),
             use_container_width=True,
-            theme=None,
+            theme="streamlit",
         )
 
     r_l, r_r = st.columns([1.4, 1.0])
@@ -801,7 +754,7 @@ if page == "🏠 Executive Dashboard":
             title="Daily Cloud Spend Trajectory (USD)",
             color_discrete_sequence=["#0284c7"],
         )
-        st.plotly_chart(style_fig(fig_trend, 290), use_container_width=True, theme=None)
+        st.plotly_chart(style_fig(fig_trend, 290), use_container_width=True, theme="streamlit")
 
     with r_r:
         prio_agg = (
@@ -819,7 +772,7 @@ if page == "🏠 Executive Dashboard":
             text_auto=".2s",
         )
         fig_prio.update_layout(showlegend=False)
-        st.plotly_chart(style_fig(fig_prio, 290), use_container_width=True, theme=None)
+        st.plotly_chart(style_fig(fig_prio, 290), use_container_width=True, theme="streamlit")
 
     st.markdown("#### Priority Cost Optimization Queue (Top 10 Instances)")
     top_opps = vm_summary_df.head(10)[
@@ -913,7 +866,7 @@ elif page == "📂 Data Ingestion & Quality":
                 [{"Column": k, "Imputed": v} for k, v in cleaning_report.imputed_columns.items()]
             ).sort_values("Imputed", ascending=False)
             fig_imp = px.bar(imp_df, x="Column", y="Imputed", title="Missing Values Imputed per Column", color_discrete_sequence=["#0284c7"], text_auto=True)
-            st.plotly_chart(style_fig(fig_imp, 300), use_container_width=True, theme=None)
+            st.plotly_chart(style_fig(fig_imp, 300), use_container_width=True, theme="streamlit")
         else:
             st.success("Zero missing values detected in the raw dataset!")
 
@@ -922,7 +875,7 @@ elif page == "📂 Data Ingestion & Quality":
             [{"Column": k, "Outliers Capped": v} for k, v in cleaning_report.outliers_capped_by_col.items()]
         ).sort_values("Outliers Capped", ascending=False)
         fig_out = px.bar(out_df, x="Column", y="Outliers Capped", title=f"Outliers Winsorized (IQR × {iqr_factor})", color_discrete_sequence=["#f59e0b"], text_auto=True)
-        st.plotly_chart(style_fig(fig_out, 300), use_container_width=True, theme=None)
+        st.plotly_chart(style_fig(fig_out, 300), use_container_width=True, theme="streamlit")
 
     # Before vs After outlier visualization
     st.markdown("#### Before vs. After Outlier Capping Inspector")
@@ -946,7 +899,7 @@ elif page == "📂 Data Ingestion & Quality":
             title=f"Distribution Comparison: {ov_col} (Before vs. After Winsorization)",
         )
         fig_comp.update_layout(showlegend=False)
-        st.plotly_chart(style_fig(fig_comp, 320), use_container_width=True, theme=None)
+        st.plotly_chart(style_fig(fig_comp, 320), use_container_width=True, theme="streamlit")
 
     t_clean, t_raw, t_prof, t_tpl = st.tabs(["Cleaned Data", "Raw Data", "Column Profiler", "Upload Template"])
     with t_clean:
@@ -1023,7 +976,7 @@ elif page == "📊 EDA & Feature Studio":
                 fig = px.violin(filtered_df, x=grp, y=metric, color=grp, box=True, title=f"{metric} Violin Plot by {grp}", color_discrete_map=STATUS_COLORS if grp == "status" else None)
             else:
                 fig = px.box(filtered_df, x=grp, y=metric, color=grp, title=f"{metric} Box Plot by {grp}", color_discrete_map=STATUS_COLORS if grp == "status" else None)
-            st.plotly_chart(style_fig(fig, 390), use_container_width=True, theme=None)
+            st.plotly_chart(style_fig(fig, 390), use_container_width=True, theme="streamlit")
 
         with c2:
             samp = filtered_df.sample(min(1500, len(filtered_df)), random_state=42)
@@ -1038,7 +991,7 @@ elif page == "📊 EDA & Feature Studio":
                 opacity=0.72,
                 title="CPU vs. Memory Utilization (Size = Slice Cost USD)",
             )
-            st.plotly_chart(style_fig(fig_sc, 455), use_container_width=True, theme=None)
+            st.plotly_chart(style_fig(fig_sc, 455), use_container_width=True, theme="streamlit")
 
     with tab2:
         hier_df = filtered_df.groupby(["provider", "region", "workload_type", "instance_type"], as_index=False)["total_cost_usd"].sum()
@@ -1052,7 +1005,7 @@ elif page == "📊 EDA & Feature Studio":
                 color_discrete_map=PROVIDER_COLORS,
                 title="Interactive Cost Sunburst (Provider → Workload → Type)",
             )
-            st.plotly_chart(style_fig(fig_sun, 450), use_container_width=True, theme=None)
+            st.plotly_chart(style_fig(fig_sun, 450), use_container_width=True, theme="streamlit")
         with c2:
             fig_tree = px.treemap(
                 hier_df,
@@ -1062,7 +1015,7 @@ elif page == "📊 EDA & Feature Studio":
                 color_continuous_scale="Blues",
                 title="Cost Treemap (Provider → Region → Workload)",
             )
-            st.plotly_chart(style_fig(fig_tree, 450), use_container_width=True, theme=None)
+            st.plotly_chart(style_fig(fig_tree, 450), use_container_width=True, theme="streamlit")
 
         wl_stats = (
             filtered_df.groupby("workload_type", as_index=False)
@@ -1070,7 +1023,7 @@ elif page == "📊 EDA & Feature Studio":
             .melt(id_vars="workload_type", value_vars=["CPU", "Memory"], var_name="Metric", value_name="Pct")
         )
         fig_wl = px.bar(wl_stats, x="workload_type", y="Pct", color="Metric", barmode="group", title="Avg CPU & Memory by Workload Type", color_discrete_sequence=["#1e3a8a", "#0ea5e9"])
-        st.plotly_chart(style_fig(fig_wl, 350), use_container_width=True, theme=None)
+        st.plotly_chart(style_fig(fig_wl, 350), use_container_width=True, theme="streamlit")
 
     with tab3:
         ts_df = (
@@ -1085,10 +1038,10 @@ elif page == "📊 EDA & Feature Studio":
             fig_u.add_trace(go.Scatter(x=ts_df["timestamp"], y=ts_df["cpu"], name="Avg CPU %", line=dict(color="#1d4ed8", width=2)))
             fig_u.add_trace(go.Scatter(x=ts_df["timestamp"], y=ts_df["mem"], name="Avg Memory %", line=dict(color="#10b981", width=2)))
             fig_u.update_layout(title="Daily Mean CPU & Memory Trend", yaxis_title="Utilization (%)")
-            st.plotly_chart(style_fig(fig_u, 340), use_container_width=True, theme=None)
+            st.plotly_chart(style_fig(fig_u, 340), use_container_width=True, theme="streamlit")
         with c2:
             fig_c = px.area(ts_df, x="timestamp", y="cost", title="Daily Cloud Spend Trend (USD)", color_discrete_sequence=["#0284c7"])
-            st.plotly_chart(style_fig(fig_c, 340), use_container_width=True, theme=None)
+            st.plotly_chart(style_fig(fig_c, 340), use_container_width=True, theme="streamlit")
 
         # Day-of-Week x Hour-of-Day CPU Utilization Heatmap
         day_map = {0: "Mon", 1: "Tue", 2: "Wed", 3: "Thu", 4: "Fri", 5: "Sat", 6: "Sun"}
@@ -1103,7 +1056,7 @@ elif page == "📊 EDA & Feature Studio":
             labels=dict(x="Hour of Day (0–23)", y="Day of Week", color="Avg CPU %"),
             title="Peak Traffic Heatmap: Mean CPU Utilization (Day of Week × Hour)",
         )
-        st.plotly_chart(style_fig(fig_hm, 330), use_container_width=True, theme=None)
+        st.plotly_chart(style_fig(fig_hm, 330), use_container_width=True, theme="streamlit")
 
     with tab4:
         c1, c2 = st.columns([1.15, 0.95])
@@ -1128,7 +1081,7 @@ elif page == "📊 EDA & Feature Studio":
                 zmax=1,
                 title="Pearson Correlation Matrix",
             )
-            st.plotly_chart(style_fig(fig_corr, 460), use_container_width=True, theme=None)
+            st.plotly_chart(style_fig(fig_corr, 460), use_container_width=True, theme="streamlit")
         with c2:
             feat_sel = st.selectbox(
                 "Inspect Engineered Feature Separation",
@@ -1136,7 +1089,7 @@ elif page == "📊 EDA & Feature Studio":
             )
             fig_f = px.box(filtered_df, x="status", y=feat_sel, color="status", color_discrete_map=STATUS_COLORS, title=f"Engineered Feature: {feat_sel} vs Status")
             fig_f.update_layout(showlegend=False)
-            st.plotly_chart(style_fig(fig_f, 385), use_container_width=True, theme=None)
+            st.plotly_chart(style_fig(fig_f, 385), use_container_width=True, theme="streamlit")
 
 
 # =============================================================================
@@ -1209,7 +1162,7 @@ elif page == "🧪 Statistical Lab":
                     )
                 )
                 fig_ci.update_layout(title=f"Group Means with 95% Confidence Intervals ({metric_col})", yaxis_title=metric_col)
-                st.plotly_chart(style_fig(fig_ci, 350), use_container_width=True, theme=None)
+                st.plotly_chart(style_fig(fig_ci, 350), use_container_width=True, theme="streamlit")
             with cr:
                 st.markdown("##### Group Summary Statistics")
                 st.dataframe(gs, width="stretch", hide_index=True)
@@ -1242,7 +1195,7 @@ elif page == "🧪 Statistical Lab":
             <div class="{cls}">
                 <strong>{item['test']}</strong> — <code>{item['metric']}</code> by <code>{item.get('group_by', item.get('group_a','') + ' vs ' + item.get('group_b',''))}</code>
                 &nbsp;|&nbsp; Stat: <strong>{item['statistic']:.4f}</strong> &nbsp;|&nbsp; p-value: <strong>{p_str}</strong><br/>
-                <span style="color:#475569; font-size:0.86rem;">{item['conclusion']}</span>
+                <span style="color:var(--text-color); opacity:0.78; font-size:0.86rem;">{item['conclusion']}</span>
             </div>
             """,
             unsafe_allow_html=True,
@@ -1303,7 +1256,7 @@ elif page == "🤖 ML Model Studio":
             bar_df = clf_table[["Model", "Accuracy", "Precision", "Recall", "F1-Score", "ROC-AUC"]].melt(id_vars="Model", var_name="Metric", value_name="Score")
             fig_b = px.bar(bar_df, x="Model", y="Score", color="Metric", barmode="group", title="Classification Metrics Comparison")
             fig_b.update_layout(yaxis=dict(range=[0.85, 1.01]))
-            st.plotly_chart(style_fig(fig_b, 350), use_container_width=True, theme=None)
+            st.plotly_chart(style_fig(fig_b, 350), use_container_width=True, theme="streamlit")
 
         with cr:
             cats = ["Accuracy", "Precision", "Recall", "F1-Score", "ROC-AUC"]
@@ -1316,23 +1269,17 @@ elif page == "🤖 ML Model Studio":
                 )
             fig_radar.update_layout(
                 polar=dict(
-                    bgcolor="#ffffff",
-                    angularaxis=dict(
-                        tickfont=dict(color="#0f172a", size=11),
-                        gridcolor="rgba(148,163,184,0.25)",
-                        linecolor="#94a3b8",
-                    ),
+                    bgcolor="rgba(0,0,0,0)",
+                    angularaxis=dict(gridcolor="rgba(148,163,184,0.25)"),
                     radialaxis=dict(
                         visible=True,
                         range=[0.90, 1.0],
-                        tickfont=dict(color="#1e293b", size=10),
                         gridcolor="rgba(148,163,184,0.25)",
-                        linecolor="#94a3b8",
                     ),
                 ),
                 title="Multi-Metric Model Radar Chart",
             )
-            st.plotly_chart(style_fig(fig_radar, 350, margin=dict(l=52, r=52, t=78, b=36)), use_container_width=True, theme=None)
+            st.plotly_chart(style_fig(fig_radar, 350, margin=dict(l=52, r=52, t=78, b=36)), use_container_width=True, theme="streamlit")
 
         inspect_clf = st.selectbox("Inspect Diagnostics For:", list(clf_models.keys()), index=list(clf_models.keys()).index(best_clf_name))
         dl, dr = st.columns(2)
@@ -1340,11 +1287,11 @@ elif page == "🤖 ML Model Studio":
             cm_arr = np.array(clf_models[inspect_clf]["confusion_matrix"])
             labels = ds_info["class_names"]
             fig_cm = px.imshow(cm_arr, text_auto=True, x=labels, y=labels, color_continuous_scale="Blues", labels=dict(x="Predicted", y="Actual"), title=f"Confusion Matrix — {inspect_clf}")
-            st.plotly_chart(style_fig(fig_cm, 370), use_container_width=True, theme=None)
+            st.plotly_chart(style_fig(fig_cm, 370), use_container_width=True, theme="streamlit")
         with dr:
             fi_df = pd.DataFrame(clf_models[inspect_clf]["feature_importances"]).sort_values("importance", ascending=True)
             fig_fi = px.bar(fi_df, x="importance", y="feature", orientation="h", title=f"Top Feature Importances — {inspect_clf}", color_discrete_sequence=["#1e3a8a"])
-            st.plotly_chart(style_fig(fig_fi, 370), use_container_width=True, theme=None)
+            st.plotly_chart(style_fig(fig_fi, 370), use_container_width=True, theme="streamlit")
 
         # Per-class report table
         cr_dict = clf_models[inspect_clf].get("classification_report", {})
@@ -1385,11 +1332,11 @@ elif page == "🤖 ML Model Studio":
             max_val = float(max(avp_df["actual"].max(), avp_df["predicted"].max()))
             fig_avp = px.scatter(avp_df, x="actual", y="predicted", opacity=0.68, title=f"Actual vs. Predicted Cost — {inspect_reg}", color_discrete_sequence=["#0284c7"])
             fig_avp.add_trace(go.Scatter(x=[0, max_val], y=[0, max_val], mode="lines", name="Ideal Fit (y=x)", line=dict(color="#ef4444", dash="dash")))
-            st.plotly_chart(style_fig(fig_avp, 370), use_container_width=True, theme=None)
+            st.plotly_chart(style_fig(fig_avp, 370), use_container_width=True, theme="streamlit")
         with rr:
             fig_res = px.histogram(avp_df, x="residual", nbins=30, marginal="box", color_discrete_sequence=["#10b981"], title=f"Residual Error Distribution — {inspect_reg}")
             fig_res.add_vline(x=0, line_dash="dash", line_color="#ef4444")
-            st.plotly_chart(style_fig(fig_res, 370), use_container_width=True, theme=None)
+            st.plotly_chart(style_fig(fig_res, 370), use_container_width=True, theme="streamlit")
 
     with t_gov:
         g1, g2 = st.columns(2)
@@ -1515,7 +1462,7 @@ elif page == "🔮 Live Predictor & Advisor":
         prob_df = pd.DataFrame({"Status": list(label_encoder.classes_), "Probability (%)": np.round(proba * 100.0, 2)}).sort_values("Probability (%)", ascending=True)
         fig_p = px.bar(prob_df, x="Probability (%)", y="Status", orientation="h", color="Status", color_discrete_map=STATUS_COLORS, text_auto=".1f", title="Prediction Confidence Breakdown")
         fig_p.update_layout(showlegend=False, xaxis=dict(range=[0, 105]))
-        st.plotly_chart(style_fig(fig_p, 210), use_container_width=True, theme=None)
+        st.plotly_chart(style_fig(fig_p, 210), use_container_width=True, theme="streamlit")
 
         # Current vs Optimized Annual comparison
         comp_cost = pd.DataFrame(
@@ -1526,14 +1473,14 @@ elif page == "🔮 Live Predictor & Advisor":
         )
         fig_cc = px.bar(comp_cost, x="Plan", y="USD", color="Plan", color_discrete_map={"Current Annual Spend": "#64748b", "Optimized Annual Spend": "#10b981"}, text_auto=".2s", title="Annual Cost Impact: Before vs. After Recommendation")
         fig_cc.update_layout(showlegend=False)
-        st.plotly_chart(style_fig(fig_cc, 215), use_container_width=True, theme=None)
+        st.plotly_chart(style_fig(fig_cc, 215), use_container_width=True, theme="streamlit")
 
         target_vm = DOWNSIZE_MAP.get(instance_type, "optimized tier") if pred_status == "Underutilized" else instance_type
         actions_html = "".join(f"<li>{a}</li>" for a in rec["actions"])
         st.markdown(
             f"""
             <div class="rec-box">
-                <strong>Primary Action: {rec['primary_action']}</strong> &nbsp;<span style="color:#64748b;font-size:0.84rem;">(Priority: {rec['priority']} • Target: {target_vm})</span>
+                <strong>Primary Action: {rec['primary_action']}</strong> &nbsp;<span style="color:var(--text-color);opacity:0.75;font-size:0.84rem;">(Priority: {rec['priority']} • Target: {target_vm})</span>
                 <ul style="margin:0.45rem 0 0.25rem 1.2rem;padding:0;">{actions_html}</ul>
             </div>
             """,
@@ -1582,11 +1529,11 @@ elif page == "📦 Batch Fleet Scoring":
     with cl:
         fig_ch = px.histogram(scored, x="ml_confidence_pct", color="ml_predicted_status", nbins=25, color_discrete_map=STATUS_COLORS, title="Prediction Confidence Distribution (%)")
         fig_ch.add_vline(x=conf_threshold, line_dash="dash", line_color="#ef4444", annotation_text="Review Threshold")
-        st.plotly_chart(style_fig(fig_ch, 340), use_container_width=True, theme=None)
+        st.plotly_chart(style_fig(fig_ch, 340), use_container_width=True, theme="streamlit")
     with cr:
         fig_cv = px.histogram(scored, x="cost_variance_usd", nbins=30, color_discrete_sequence=["#4f46e5"], title="Actual − Predicted Cost Variance Distribution ($)")
         fig_cv.add_vline(x=0, line_dash="dash", line_color="#10b981")
-        st.plotly_chart(style_fig(fig_cv, 340), use_container_width=True, theme=None)
+        st.plotly_chart(style_fig(fig_cv, 340), use_container_width=True, theme="streamlit")
 
     tab_all, tab_low = st.tabs([f"All Scored Records ({len(scored):,})", f"Borderline Review Queue ({len(low_conf):,})"])
     show_cols = ["timestamp", "instance_id", "provider", "instance_type", "cpu_usage_pct", "memory_usage_pct", "status", "ml_predicted_status", "ml_confidence_pct", "total_cost_usd", "ml_predicted_cost_usd"]
@@ -1643,19 +1590,19 @@ elif page == "💸 What-If & ROI Simulator":
         fig_proj.add_trace(go.Scatter(x=proj["Month"], y=proj["Optimized Spend ($)"], name="Optimized Spend", line=dict(color="#10b981", width=3)))
         fig_proj.add_trace(go.Bar(x=proj["Month"], y=proj["Monthly Savings ($)"], name="Monthly Savings", marker_color="rgba(16,185,129,0.28)"))
         fig_proj.update_layout(title=f"12-Month Cost Projection ({growth_pct}% Annual Growth)", yaxis_title="USD / Month", barmode="overlay")
-        st.plotly_chart(style_fig(fig_proj, 340), use_container_width=True, theme=None)
+        st.plotly_chart(style_fig(fig_proj, 340), use_container_width=True, theme="streamlit")
 
     bl, br = st.columns(2)
     with bl:
         bd = pd.DataFrame([{"Optimization Lever": k, "Annual Savings ($)": v} for k, v in sim["breakdown_annual"].items()]).sort_values("Annual Savings ($)", ascending=True)
         fig_bd = px.bar(bd, x="Annual Savings ($)", y="Optimization Lever", orientation="h", color="Annual Savings ($)", color_continuous_scale="Emrld", text_auto=".2s", title="Annual Savings Contribution by Lever")
         fig_bd.update_layout(coloraxis_showscale=False)
-        st.plotly_chart(style_fig(fig_bd, 310), use_container_width=True, theme=None)
+        st.plotly_chart(style_fig(fig_bd, 310), use_container_width=True, theme="streamlit")
     with br:
         pc = sim["provider_compare"].melt(id_vars="provider", value_vars=["monthly_cost", "optimized_monthly_cost"], var_name="Scenario", value_name="Monthly USD")
         pc["Scenario"] = pc["Scenario"].map({"monthly_cost": "Baseline", "optimized_monthly_cost": "Optimized"})
         fig_pc = px.bar(pc, x="provider", y="Monthly USD", color="Scenario", barmode="group", color_discrete_map={"Baseline": "#64748b", "Optimized": "#10b981"}, text_auto=".2s", title="Before vs. After Monthly Cost by Provider")
-        st.plotly_chart(style_fig(fig_pc, 310), use_container_width=True, theme=None)
+        st.plotly_chart(style_fig(fig_pc, 310), use_container_width=True, theme="streamlit")
 
     st.dataframe(proj, width="stretch", hide_index=True)
 
@@ -1702,10 +1649,10 @@ elif page == "🚨 Anomaly & Waste Monitor":
             with al_l:
                 inc_cnt = alerts_df.groupby(["Incident Type", "Severity"], as_index=False).size()
                 fig_inc = px.bar(inc_cnt, x="Incident Type", y="size", color="Severity", color_discrete_map=SEVERITY_COLORS, title="Anomalies by Incident Type & Severity", text_auto=True)
-                st.plotly_chart(style_fig(fig_inc, 320), use_container_width=True, theme=None)
+                st.plotly_chart(style_fig(fig_inc, 320), use_container_width=True, theme="streamlit")
             with al_r:
                 fig_tl = px.scatter(alerts_df.head(400), x="Timestamp", y="Z-Score", color="Severity", hover_data=["Instance ID", "Incident Type", "Observed Value"], color_discrete_map=SEVERITY_COLORS, title="Anomaly Z-Score Timeline")
-                st.plotly_chart(style_fig(fig_tl, 320), use_container_width=True, theme=None)
+                st.plotly_chart(style_fig(fig_tl, 320), use_container_width=True, theme="streamlit")
             st.dataframe(alerts_df.head(200), width="stretch", hide_index=True)
 
     with tab_z:
@@ -1713,7 +1660,7 @@ elif page == "🚨 Anomaly & Waste Monitor":
             st.success("No chronically idle zombie VMs found under the selected thresholds!")
         else:
             fig_z = px.bar(zombies_df.head(15), x="instance_id", y="monthly_waste_usd", color="provider", color_discrete_map=PROVIDER_COLORS, title="Top Zombie / Idle VMs by Avoidable Monthly Waste ($)", text_auto=".2s")
-            st.plotly_chart(style_fig(fig_z, 340), use_container_width=True, theme=None)
+            st.plotly_chart(style_fig(fig_z, 340), use_container_width=True, theme="streamlit")
             st.dataframe(zombies_df, width="stretch", hide_index=True)
 
 
